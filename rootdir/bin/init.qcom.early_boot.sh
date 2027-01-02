@@ -128,3 +128,10 @@ if [ -f /sys/class/kgsl/kgsl-3d0/gpu_available_frequencies ]; then
     gpu_freq=`cat /sys/class/kgsl/kgsl-3d0/gpu_available_frequencies` 2> /dev/null
     setprop vendor.gpu.available_frequencies "$gpu_freq"
 fi
+
+# Give the WLAN driver the factory MAC address, before wcnss-service brings it
+# up. The bootloader passes two as "first,second" and the driver takes one.
+mac=`getprop ro.boot.wifimacaddr`
+if [ -n "$mac" ]; then
+    echo "${mac%%,*}" > /sys/devices/platform/soc/a000000.qcom,wcnss-wlan/wcnss_mac_addr
+fi
